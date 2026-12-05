@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/VersaillesGardens.unity
+    guid: 1a803b369da91194a9884443c69b43e3
   m_configObjects: {}

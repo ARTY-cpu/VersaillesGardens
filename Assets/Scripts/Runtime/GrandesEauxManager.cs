@@ -19,7 +19,15 @@ namespace Versailles
 
         public static void Register(Fountain f)
         {
-            if (!fountains.Contains(f)) { fountains.Add(f); Changed?.Invoke(null); }
+            if (!fountains.Contains(f))
+            {
+                fountains.Add(f);
+                // list them in visiting order (from the palace towards the Grand Canal)
+                fountains.Sort((a, b) => a.transform.position.z.CompareTo(b.transform.position.z) != 0
+                    ? a.transform.position.z.CompareTo(b.transform.position.z)
+                    : b.transform.position.x.CompareTo(a.transform.position.x));
+                Changed?.Invoke(null);
+            }
         }
 
         public static void NotifyChanged(Fountain f) => Changed?.Invoke(f);

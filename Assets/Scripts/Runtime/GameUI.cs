@@ -37,7 +37,10 @@ namespace Versailles
         AreaZone[] zones;
         AreaZone currentZone;
         float areaFlash, toastTimer;
-        bool started, helpOpen;
+        bool started, helpOpen, isPaused = true;
+
+        /// <summary>Used by automated tests: behave as if the mouse were captured.</summary>
+        public static bool ForceActive;
         AudioSource uiAudio;
 
         void Awake()
@@ -55,7 +58,7 @@ namespace Versailles
 
         void Start()
         {
-            zones = FindObjectsByType<AreaZone>(FindObjectsSortMode.None);
+            zones = FindObjectsByType<AreaZone>();
             GrandesEauxManager.Changed += OnFountainChanged;
             RefreshObjectives();
             SetPaused(true);
@@ -96,12 +99,13 @@ namespace Versailles
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
-            bool paused = Cursor.lockState != CursorLockMode.Locked;
+            bool paused = Cursor.lockState != CursorLockMode.Locked && !ForceActive;
             SetPaused(paused);
         }
 
         void SetPaused(bool paused)
         {
+            isPaused = paused;
             if (!paused && !started)
             {
                 started = true;
@@ -144,7 +148,7 @@ namespace Versailles
         void UpdatePrompt()
         {
             var target = interactor ? interactor.Current : null;
-            bool show = target != null && started && Cursor.lockState == CursorLockMode.Locked;
+            bool show = target != null && started && !isPaused;
             promptGroup.alpha = Mathf.MoveTowards(promptGroup.alpha, show ? 1 : 0, Time.deltaTime * 8);
             if (show)
             {

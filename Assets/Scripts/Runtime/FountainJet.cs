@@ -17,8 +17,8 @@ namespace Versailles
         public float columnRadius = 0.12f;
         public Mesh dropMesh;
         public Material dropMaterial;
-        public float dropSize = 0.16f;
-        public float rate = 45f;
+        public float dropSize = 0.26f;
+        public float rate = 60f;
 
         ParticleSystem ps;
         float level, target, phase;
@@ -41,7 +41,7 @@ namespace Versailles
             main.startLifetime = kind == JetKind.Vertical ? 2f * speed / G : 1.6f * speed / G;
             main.startSize = new ParticleSystem.MinMaxCurve(dropSize * 0.6f, dropSize * 1.3f);
             main.startRotation3D = false;
-            main.startColor = new Color(0.86f, 0.94f, 1f, 1f);
+            main.startColor = new Color(0.92f, 0.97f, 1f, 1f);
             main.gravityModifier = 1f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = kind == JetKind.Vertical ? 220 : 120;

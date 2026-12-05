@@ -1,0 +1,9 @@
+{
+    "name": "Versailles.Runtime",
+    "rootNamespace": "Versailles",
+    "references": ["UnityEngine.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}
