@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_WaterDrop
-  m_Shader: {fileID: 4800000, guid: 3ef43caf69416224a842b1a27cd2e924, type: 3}
+  m_Shader: {fileID: 4800000, guid: 4d3c178b2cbfe204e81b4cb1a65df14a, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -27,8 +27,9 @@ Material:
     m_Floats:
     - _Glossiness: 0.6
     - _Metallic: 0
+    - _SelfIllum: 0.45
     m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.86, g: 0.94, b: 1, a: 1}
     - _Emission: {r: 0.12, g: 0.16, b: 0.2, a: 0.45}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
