@@ -9,10 +9,11 @@ Your mission is to bring the *Grandes Eaux* back to life by finding the five fou
 
 | | |
 |---|---|
+| **Repository** | https://github.com/Arty-CPU/VersaillesGardens |
 | **Space** | Gardens of Versailles: Parterre d'Eau, Degrés de Latone, Bassin de Latone, Parterre de Latone |
-| **Authors** | _Member 1_, _Member 2_, _Member 3_ (to complete) |
+| **Authors** | Arthur Magnette ([@Arty-CPU](https://github.com/Arty-CPU)), Alexandre Chauvin ([@Alexxoxx](https://github.com/Alexxoxx)), Enzo Scandolera ([@KCDoctor](https://github.com/KCDoctor)) |
 | **Unity version** | Unity 6 (**6000.6.11f1**), Built-in Render Pipeline, target **WebGL** |
-| **Play (WebGL)** | _link to GitHub Pages / Unity Play (to complete)_ |
+| **Play (WebGL)** | https://arty-cpu.github.io/VersaillesGardens/ |
 | **Schema (PDF)** | [`Docs/Schema_Versailles.pdf`](Docs/Schema_Versailles.pdf) |
 
 ![Aerial view](Docs/img/view_aerial.png)
