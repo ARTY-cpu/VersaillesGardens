@@ -25,10 +25,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0
     - _Glossiness: 0
     - _Metallic: 0
+    - _RimStrength: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Emission: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 1, g: 0.94, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

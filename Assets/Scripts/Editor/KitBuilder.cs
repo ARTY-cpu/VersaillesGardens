@@ -19,42 +19,53 @@ namespace Versailles.EditorTools
         public const string PropDir = "Assets/Prefabs/Props";
         public const string InterDir = "Assets/Prefabs/Interactive";
         public const int MinimapLayer = 8;
+        public const int PalaceRoofLayer = 9;
 
         // ----------------------------------------------------------------- palette (alpha = smoothness)
-        public static readonly Color GravelA = new Color(0.74f, 0.67f, 0.52f, 0.0f);
+        public static readonly Color GravelA = new Color(0.75f, 0.68f, 0.53f, 0.0f);
         public static readonly Color GravelB = new Color(0.70f, 0.63f, 0.48f, 0.0f);
-        static readonly Color Paving1 = new Color(0.80f, 0.77f, 0.70f, 0.03f);
-        static readonly Color Paving2 = new Color(0.72f, 0.69f, 0.62f, 0.03f);
-        static readonly Color Lawn1 = new Color(0.42f, 0.64f, 0.27f, 0.05f);
-        static readonly Color Lawn2 = new Color(0.48f, 0.71f, 0.31f, 0.05f);
-        static readonly Color Hedge = new Color(0.17f, 0.38f, 0.19f, 0.05f);
-        static readonly Color HedgeLight = new Color(0.22f, 0.46f, 0.22f, 0.05f);
-        static readonly Color Yew = new Color(0.15f, 0.33f, 0.18f, 0.05f);
-        static readonly Color Leaf1 = new Color(0.25f, 0.48f, 0.22f, 0.05f);
-        static readonly Color Leaf2 = new Color(0.33f, 0.56f, 0.25f, 0.05f);
-        static readonly Color Leaf3 = new Color(0.20f, 0.40f, 0.20f, 0.05f);
-        static readonly Color Trunk = new Color(0.40f, 0.29f, 0.19f, 0.05f);
-        static readonly Color Stone = new Color(0.85f, 0.80f, 0.70f, 0.06f);
-        static readonly Color StoneDark = new Color(0.72f, 0.66f, 0.56f, 0.05f);
-        static readonly Color Facade = new Color(0.88f, 0.80f, 0.65f, 0.06f);
-        static readonly Color FacadeDark = new Color(0.84f, 0.76f, 0.62f, 0.10f);
-        static readonly Color Marble = new Color(0.90f, 0.89f, 0.86f, 0.3f);
-        static readonly Color Bronze = new Color(0.36f, 0.31f, 0.21f, 0.55f);
-        static readonly Color Gold = new Color(0.88f, 0.70f, 0.26f, 0.75f);
-        static readonly Color WaterCol = new Color(0.32f, 0.56f, 0.68f, 0.82f);
-        static readonly Color JetCol = new Color(0.86f, 0.94f, 1f, 0.75f);
-        static readonly Color PoolBed = new Color(0.16f, 0.30f, 0.36f, 0.1f);
-        static readonly Color Glass = new Color(0.20f, 0.27f, 0.36f, 0.9f);
-        static readonly Color Frame = new Color(0.93f, 0.91f, 0.86f, 0.2f);
-        static readonly Color Slate = new Color(0.40f, 0.44f, 0.50f, 0.3f);
-        static readonly Color Iron = new Color(0.12f, 0.13f, 0.15f, 0.45f);
-        static readonly Color BoxGreen = new Color(0.17f, 0.35f, 0.27f, 0.25f);
-        static readonly Color Orange = new Color(0.96f, 0.55f, 0.12f, 0.35f);
-        static readonly Color Forest = new Color(0.25f, 0.35f, 0.19f, 0.03f);
-        static readonly Color White = new Color(1, 1, 1, 0.9f);
+        public static readonly Color Paving1 = new Color(0.81f, 0.78f, 0.71f, 0.06f);
+        public static readonly Color Paving2 = new Color(0.72f, 0.69f, 0.62f, 0.05f);
+        public static readonly Color Lawn1 = new Color(0.39f, 0.62f, 0.25f, 0.05f);
+        public static readonly Color Lawn2 = new Color(0.46f, 0.69f, 0.29f, 0.05f);
+        public static readonly Color Hedge = new Color(0.16f, 0.36f, 0.18f, 0.06f);
+        public static readonly Color HedgeLight = new Color(0.22f, 0.45f, 0.21f, 0.06f);
+        public static readonly Color Yew = new Color(0.14f, 0.32f, 0.17f, 0.06f);
+        public static readonly Color Leaf1 = new Color(0.24f, 0.47f, 0.21f, 0.06f);
+        public static readonly Color Leaf2 = new Color(0.33f, 0.56f, 0.25f, 0.06f);
+        public static readonly Color Leaf3 = new Color(0.19f, 0.39f, 0.19f, 0.06f);
+        public static readonly Color Trunk = new Color(0.39f, 0.28f, 0.18f, 0.05f);
+        public static readonly Color Stone = new Color(0.86f, 0.81f, 0.71f, 0.09f);
+        public static readonly Color StoneDark = new Color(0.72f, 0.66f, 0.56f, 0.07f);
+        public static readonly Color Facade = new Color(0.89f, 0.81f, 0.66f, 0.08f);
+        public static readonly Color FacadeDark = new Color(0.83f, 0.75f, 0.61f, 0.10f);
+        public static readonly Color Marble = new Color(0.92f, 0.90f, 0.87f, 0.45f);
+        public static readonly Color MarbleDark = new Color(0.24f, 0.25f, 0.27f, 0.52f);
+        public static readonly Color MarbleRed = new Color(0.56f, 0.29f, 0.26f, 0.48f);
+        public static readonly Color MarbleGreen = new Color(0.24f, 0.36f, 0.30f, 0.46f);
+        public static readonly Color ParquetLight = new Color(0.68f, 0.48f, 0.26f, 0.42f);
+        public static readonly Color ParquetDark = new Color(0.52f, 0.35f, 0.18f, 0.38f);
+        public static readonly Color CrimsonVelvet = new Color(0.58f, 0.11f, 0.14f, 0.08f);
+        public static readonly Color RoyalBlue = new Color(0.18f, 0.30f, 0.52f, 0.12f);
+        public static readonly Color FrescoCream = new Color(0.88f, 0.83f, 0.72f, 0.10f);
+        public static readonly Color FrescoOchre = new Color(0.82f, 0.66f, 0.42f, 0.12f);
+        public static readonly Color Bronze = new Color(0.36f, 0.31f, 0.21f, 0.58f);
+        public static readonly Color Gold = new Color(0.92f, 0.74f, 0.28f, 0.78f);
+        public static readonly Color WaterCol = new Color(0.28f, 0.52f, 0.64f, 0.82f);
+        public static readonly Color JetCol = new Color(0.88f, 0.95f, 1f, 0.78f);
+        public static readonly Color PoolBed = new Color(0.14f, 0.27f, 0.33f, 0.12f);
+        public static readonly Color Glass = new Color(0.20f, 0.28f, 0.38f, 0.92f);
+        public static readonly Color Frame = new Color(0.94f, 0.92f, 0.87f, 0.22f);
+        public static readonly Color Slate = new Color(0.36f, 0.40f, 0.46f, 0.32f);
+        public static readonly Color Iron = new Color(0.12f, 0.13f, 0.15f, 0.45f);
+        public static readonly Color BoxGreen = new Color(0.17f, 0.35f, 0.27f, 0.25f);
+        public static readonly Color Orange = new Color(0.96f, 0.55f, 0.12f, 0.35f);
+        public static readonly Color Forest = new Color(0.23f, 0.33f, 0.18f, 0.03f);
+        public static readonly Color White = new Color(1, 1, 1, 0.92f);
 
         // ----------------------------------------------------------------- materials
         public static Material MatFlat, MatWater, MatHighlight, MatDrop, MatIcon, MatMarker, MatSky;
+        public static Material MatMirror, MatGlass, MatChandelierGlow;
         public static Mesh DropMesh, JetColumnMesh;
 
         [MenuItem("Versailles/1. Build prefab kit", priority = 1)]
@@ -71,9 +82,11 @@ namespace Versailles.EditorTools
             BuildStatuary();
             BuildInteractive();
             BuildVista();
+            GardenExpansionKit.Build();
+            PalaceInteriorBuilder.BuildKit();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Versailles] Prefab kit built.");
+            Debug.Log("[Versailles] Prefab kit built (core + garden expansions + palace interior).");
         }
 
         static void EnsureFolders()
@@ -104,19 +117,62 @@ namespace Versailles.EditorTools
         {
             var flat = Shader.Find("LowPoly/Flat");
             var water = Shader.Find("LowPoly/Water");
-            MatFlat = SaveMat("M_LowPoly", flat, m => { m.SetColor("_Color", Color.white); m.SetFloat("_Glossiness", 1f); m.SetColor("_Emission", Color.clear); });
+            MatFlat = SaveMat("M_LowPoly", flat, m =>
+            {
+                m.SetColor("_Color", Color.white);
+                m.SetFloat("_Glossiness", 1f);
+                m.SetFloat("_Metallic", 0f);
+                m.SetFloat("_AOStrength", 0.85f);
+                m.SetFloat("_RimStrength", 0.06f);
+                m.SetColor("_Emission", Color.clear);
+            });
             MatHighlight = SaveMat("M_LowPoly_Highlight", flat, m => { m.SetColor("_Color", new Color(1f, 0.92f, 0.7f)); m.SetFloat("_Glossiness", 1f); m.SetColor("_Emission", new Color(0.35f, 0.25f, 0.05f, 0.45f)); });
-            MatMarker = SaveMat("M_Marker_Glow", flat, m => { m.SetColor("_Color", Color.white); m.SetFloat("_Glossiness", 1f); m.SetColor("_Emission", new Color(0.4f, 0.3f, 0.05f, 0.6f)); });
-            MatIcon = SaveMat("M_MinimapIcon", flat, m => { m.SetColor("_Color", Color.white); m.SetFloat("_Glossiness", 0f); m.SetColor("_Emission", new Color(0, 0, 0, 1f)); });
-            MatDrop = SaveMat("M_WaterDrop", Shader.Find("LowPoly/Spray"), m => { m.SetColor("_Color", new Color(0.86f, 0.94f, 1f)); m.SetFloat("_SelfIllum", 0.45f); });
-            MatWater = SaveMat("M_Water", water, m => { m.SetColor("_Color", Color.white); m.SetFloat("_Glossiness", 0.93f); });
+            MatMarker = SaveMat("M_Marker_Glow", flat, m => { m.SetColor("_Color", Color.white); m.SetFloat("_Glossiness", 1f); m.SetColor("_Emission", new Color(0.45f, 0.33f, 0.06f, 0.65f)); });
+            MatIcon = SaveMat("M_MinimapIcon", flat, m => { m.SetColor("_Color", Color.white); m.SetFloat("_Glossiness", 0f); m.SetFloat("_AOStrength", 0f); m.SetFloat("_RimStrength", 0f); m.SetColor("_Emission", new Color(0, 0, 0, 1f)); });
+            MatDrop = SaveMat("M_WaterDrop", Shader.Find("LowPoly/Spray"), m => { m.SetColor("_Color", new Color(0.90f, 0.96f, 1f)); m.SetFloat("_SelfIllum", 0.5f); });
+            MatWater = SaveMat("M_Water", water, m =>
+            {
+                m.SetColor("_Color", new Color(0.20f, 0.44f, 0.56f, 0.86f));
+                m.SetColor("_ShallowColor", new Color(0.62f, 0.80f, 0.90f, 0.94f));
+                m.SetColor("_FoamColor", new Color(0.95f, 0.98f, 1.0f, 1.0f));
+                m.SetFloat("_Glossiness", 0.97f);
+                m.SetFloat("_FresnelPower", 2.8f);
+                m.SetFloat("_WaveAmp", 0.028f);
+                m.SetFloat("_WaveFreq", 0.55f);
+                m.SetFloat("_WaveSpeed", 1.05f);
+                m.SetFloat("_Sparkle", 0.22f);
+            });
+            MatMirror = SaveMat("M_Mirror", Shader.Find("LowPoly/Mirror"), m =>
+            {
+                m.SetColor("_Color", new Color(0.86f, 0.90f, 0.92f, 1f));
+                m.SetColor("_BevelColor", new Color(0.64f, 0.58f, 0.44f, 1f));
+                m.SetFloat("_Glossiness", 0.96f);
+                m.SetFloat("_Metallic", 0.56f);
+                m.SetFloat("_PaneWidth", 0.55f);
+                m.SetFloat("_PaneHeight", 0.68f);
+                m.SetFloat("_SeamWidth", 0.025f);
+            });
+            MatGlass = SaveMat("M_Glass", Shader.Find("LowPoly/Glass"), m =>
+            {
+                m.SetColor("_Color", new Color(0.78f, 0.88f, 0.94f, 0.16f));
+                m.SetColor("_RimColor", new Color(0.96f, 0.97f, 1f, 0.52f));
+                m.SetFloat("_Glossiness", 0.96f);
+            });
+            MatChandelierGlow = SaveMat("M_ChandelierGlow", flat, m =>
+            {
+                m.SetColor("_Color", new Color(1.0f, 0.94f, 0.76f, 1f));
+                m.SetFloat("_Glossiness", 0.9f);
+                m.SetFloat("_AOStrength", 0f);
+                m.SetColor("_Emission", new Color(1.4f, 1.12f, 0.65f, 0.4f));
+            });
             MatSky = SaveMat("M_Sky", Shader.Find("Skybox/Procedural"), m =>
             {
-                m.SetFloat("_SunSize", 0.035f);
-                m.SetFloat("_AtmosphereThickness", 0.9f);
-                m.SetColor("_SkyTint", new Color(0.52f, 0.62f, 0.78f));
-                m.SetColor("_GroundColor", new Color(0.45f, 0.48f, 0.42f));
-                m.SetFloat("_Exposure", 1.25f);
+                m.SetFloat("_SunSize", 0.04f);
+                m.SetFloat("_SunSizeConvergence", 5.5f);
+                m.SetFloat("_AtmosphereThickness", 0.95f);
+                m.SetColor("_SkyTint", new Color(0.48f, 0.61f, 0.80f));
+                m.SetColor("_GroundColor", new Color(0.46f, 0.47f, 0.41f));
+                m.SetFloat("_Exposure", 1.28f);
             });
         }
 
@@ -157,16 +213,16 @@ namespace Versailles.EditorTools
             return prefab;
         }
 
-        static void AddBox(GameObject go, Vector3 center, Vector3 size)
+        public static void AddBox(GameObject go, Vector3 center, Vector3 size)
         {
             var b = go.AddComponent<BoxCollider>();
             b.center = center; b.size = size;
         }
 
-        static void AddBoxMinMax(GameObject go, Vector3 min, Vector3 max) => AddBox(go, (min + max) * 0.5f, max - min);
+        public static void AddBoxMinMax(GameObject go, Vector3 min, Vector3 max) => AddBox(go, (min + max) * 0.5f, max - min);
 
         /// <summary>One-mesh prefab: build mesh with `draw`, add colliders with `colliders`.</summary>
-        static GameObject Simple(string name, string dir, int seed, System.Action<LowPolyMeshBuilder> draw, System.Action<GameObject> colliders = null, float jitter = 0.035f)
+        public static GameObject Simple(string name, string dir, int seed, System.Action<LowPolyMeshBuilder> draw, System.Action<GameObject> colliders = null, float jitter = 0.035f)
         {
             var b = new LowPolyMeshBuilder(seed) { jitter = jitter };
             draw(b);
@@ -308,7 +364,7 @@ namespace Versailles.EditorTools
             }, go => AddBox(go, new Vector3(0, 0.4f, 0), new Vector3(2, 0.8f, 0.5f)));
         }
 
-        static void Baluster(LowPolyMeshBuilder b, Vector3 basePos, float s)
+        public static void Baluster(LowPolyMeshBuilder b, Vector3 basePos, float s)
         {
             b.Prism(basePos, 0.09f * s, 0.09f * s, 0.09f * s, 0.09f * s, 0.08f * s, 8, Stone);
             b.Prism(basePos + Vector3.up * 0.08f * s, 0.09f * s, 0.09f * s, 0.14f * s, 0.14f * s, 0.22f * s, 8, Stone, 0, false);
@@ -316,7 +372,7 @@ namespace Versailles.EditorTools
             b.Prism(basePos + Vector3.up * 0.55f * s, 0.06f * s, 0.06f * s, 0.1f * s, 0.1f * s, 0.1f * s, 8, Stone);
         }
 
-        static void Urn(LowPolyMeshBuilder b, Vector3 p, float s, Color c)
+        public static void Urn(LowPolyMeshBuilder b, Vector3 p, float s, Color c)
         {
             b.Prism(p, 0.14f * s, 0.14f * s, 0.12f * s, 0.12f * s, 0.12f * s, 8, c);
             b.Prism(p + Vector3.up * 0.12f * s, 0.08f * s, 0.08f * s, 0.3f * s, 0.3f * s, 0.28f * s, 8, c, 0, false);
@@ -634,7 +690,7 @@ namespace Versailles.EditorTools
             b.Prism(p + new Vector3(-0.85f, 0.15f, 0.15f), 0.1f, 0.1f, 0.2f, 0.2f, 0.3f, 7, c);
         }
 
-        static void Pedestal(LowPolyMeshBuilder b, Vector3 p, float w, float d, float h)
+        public static void Pedestal(LowPolyMeshBuilder b, Vector3 p, float w, float d, float h)
         {
             b.BoxMinMax(p + new Vector3(-w / 2 - 0.06f, 0, -d / 2 - 0.06f), p + new Vector3(w / 2 + 0.06f, 0.15f, d / 2 + 0.06f), StoneDark);
             b.BoxMinMax(p + new Vector3(-w / 2, 0.15f, -d / 2), p + new Vector3(w / 2, h - 0.12f, d / 2), Stone);
@@ -703,7 +759,7 @@ namespace Versailles.EditorTools
             return denom <= 0.01f ? 8f : Mathf.Sqrt(g * d * d / denom);
         }
 
-        static void AddArcJet(GameObject parent, GameObject arcPrefab, Vector3 from, Vector3 to, float angleDeg)
+        public static void AddArcJet(GameObject parent, GameObject arcPrefab, Vector3 from, Vector3 to, float angleDeg)
         {
             var jet = (GameObject)PrefabUtility.InstantiatePrefab(arcPrefab, parent.transform);
             Vector3 flat = to - from; flat.y = 0;
@@ -712,7 +768,7 @@ namespace Versailles.EditorTools
             jet.GetComponent<FountainJet>().strength = ArcSpeed(from, to, angleDeg);
         }
 
-        static GameObject AddVerticalJet(GameObject parent, GameObject vertPrefab, Vector3 pos, float height, float radius)
+        public static GameObject AddVerticalJet(GameObject parent, GameObject vertPrefab, Vector3 pos, float height, float radius)
         {
             var jet = (GameObject)PrefabUtility.InstantiatePrefab(vertPrefab, parent.transform);
             jet.transform.localPosition = pos;
@@ -721,7 +777,7 @@ namespace Versailles.EditorTools
             return jet;
         }
 
-        static Mesh RingCollider(string name, float rxOut, float rzOut, float rxIn, float rzIn, float h)
+        public static Mesh RingCollider(string name, float rxOut, float rzOut, float rxIn, float rzIn, float h)
         {
             var b = new LowPolyMeshBuilder(1);
             b.Ring(Vector3.zero, rxOut, rzOut, rxIn, rzIn, h, 32, Color.white, true, -0.6f);

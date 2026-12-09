@@ -25,11 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Glossiness: 0.93
-    - _WaveAmp: 0.05
-    - _WaveFreq: 0.7
-    - _WaveSpeed: 1.1
+    - _FresnelPower: 2.8
+    - _Glossiness: 0.97
+    - _Sparkle: 0.22
+    - _WaveAmp: 0.028
+    - _WaveFreq: 0.55
+    - _WaveSpeed: 1.05
     m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.2, g: 0.44, b: 0.56, a: 0.86}
+    - _FoamColor: {r: 0.95, g: 0.98, b: 1, a: 1}
+    - _ShallowColor: {r: 0.62, g: 0.8, b: 0.9, a: 0.94}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -26,7 +26,7 @@ namespace Versailles
         Sprite circle, ring, arrow, square;
 
         RectTransform root;
-        Text areaTitle, areaDesc, areaLevel, coords, promptText, objectiveTitle, toastText, hintText;
+        Text areaTitle, areaDesc, areaLevel, coords, promptText, objectiveTitle, objectiveSub, toastText, hintText;
         Image reticle, areaBar;
         CanvasGroup areaGroup, promptGroup, toastGroup, helpGroup, overlayGroup;
         RectTransform mapArrow;
@@ -134,7 +134,13 @@ namespace Versailles
                 areaGroup.alpha = 0.2f;
             }
             float alt = p.y - upperLevelY;
-            string level = alt > -1f ? "Terrace level" : alt > -5f ? "On the Latona stairs" : "Lower level (Latona parterre)";
+            string level;
+            if (alt > 4.5f) level = "Palace 1st floor (Galerie des Glaces)";
+            else if (alt > 0.8f) level = "Imperial Staircase";
+            else if (alt > -1f) level = p.z < -0.4f ? "Palace ground floor (Galerie Basse)" : "Terrace level";
+            else if (alt > -5f) level = "Terrace stairs";
+            else if (alt > -7.5f) level = "Lower level (Latona parterre)";
+            else level = p.x < -120f ? "Orangerie level" : "Grand Axis / Apollo level";
             areaLevel.text = $"{level}  ·  altitude {alt:+0;-0;0} m";
             coords.text = $"X {p.x:0}   Z {p.z:0}   ·   {(player.IsFast ? "fast walk" : "walk")}";
         }
@@ -187,6 +193,7 @@ namespace Versailles
         {
             var list = GrandesEauxManager.Fountains;
             objectiveTitle.text = $"THE GRANDES EAUX   <color=#dcb554>{GrandesEauxManager.Running} / {GrandesEauxManager.Total}</color>";
+            if (objectiveSub) objectiveSub.text = $"Open the {GrandesEauxManager.Total} fountaineers' valves across the gardens (gold markers)";
             for (int i = 0; i < objectiveLines.Count; i++)
             {
                 bool has = i < list.Count && list[i];
@@ -194,7 +201,7 @@ namespace Versailles
                 objectiveDots[i].gameObject.SetActive(has);
                 if (!has) continue;
                 bool on = list[i].IsRunning;
-                objectiveLines[i].text = list[i].displayName + (on ? "  — running" : "");
+                objectiveLines[i].text = list[i].displayName + (on ? "  ✓" : "");
                 objectiveLines[i].color = on ? Water : Paper;
                 objectiveDots[i].color = on ? Water : new Color(1f, 0.55f, 0.1f);
             }
@@ -258,14 +265,18 @@ namespace Versailles
             promptText.rectTransform.anchorMin = promptText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             promptText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
 
-            // --- What can I do: objective (bottom-left)
-            var obj = Panel(root, "Objective", new Vector2(0, 0), new Vector2(0, 0), new Vector2(30, 30), new Vector2(430, 200), new Vector2(0, 0));
-            objectiveTitle = Label(obj, "Title", "", 20, Paper, TextAnchor.UpperLeft, new Vector2(20, -14), new Vector2(400, 28), FontStyle.Bold);
-            Label(obj, "Sub", "Open the 5 fountaineers' valves (look for the gold markers)", 14, new Color(0.8f, 0.8f, 0.78f), TextAnchor.UpperLeft, new Vector2(20, -40), new Vector2(400, 20));
-            for (int i = 0; i < 6; i++)
+            // --- What can I do: objective (bottom-left, compact 2-column grid for all 12 historic fountains)
+            var obj = Panel(root, "Objective", new Vector2(0, 0), new Vector2(0, 0), new Vector2(30, 30), new Vector2(560, 224), new Vector2(0, 0));
+            objectiveTitle = Label(obj, "Title", "", 20, Paper, TextAnchor.UpperLeft, new Vector2(20, -12), new Vector2(520, 26), FontStyle.Bold);
+            objectiveSub = Label(obj, "Sub", "Open the fountaineers' valves across the gardens (gold markers)", 14, new Color(0.8f, 0.8f, 0.78f), TextAnchor.UpperLeft, new Vector2(20, -38), new Vector2(520, 20));
+            for (int i = 0; i < 14; i++)
             {
-                objectiveDots.Add(Img(obj, "Dot" + i, circle, Color.white, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -70 - i * 24), new Vector2(12, 12)));
-                objectiveLines.Add(Label(obj, "Line" + i, "", 17, Paper, TextAnchor.UpperLeft, new Vector2(42, -66 - i * 24), new Vector2(380, 22)));
+                int col = i / 7;
+                int row = i % 7;
+                float xOff = col * 270f;
+                float yOff = -66f - row * 22f;
+                objectiveDots.Add(Img(obj, "Dot" + i, circle, Color.white, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(20 + xOff, yOff - 3), new Vector2(10, 10)));
+                objectiveLines.Add(Label(obj, "Line" + i, "", 15, Paper, TextAnchor.UpperLeft, new Vector2(36 + xOff, yOff), new Vector2(246, 20)));
             }
 
             // --- Toast (feedback messages)
@@ -280,27 +291,27 @@ namespace Versailles
             var sh = toastText.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.8f); sh.effectDistance = new Vector2(2, -2);
 
             // --- Hints (bottom-right)
-            hintText = Label(root, "Hints", "<b>H</b> help    <b>Shift</b> walk faster    <b>Esc</b> pause", 17, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight, new Vector2(-30, 30), new Vector2(600, 26));
+            hintText = Label(root, "Hints", "<b>H</b> help    <b>Shift</b> walk faster    <b>P</b> post-FX    <b>Esc</b> pause", 17, new Color(1, 1, 1, 0.85f), TextAnchor.LowerRight, new Vector2(-30, 30), new Vector2(660, 26));
             var hr = hintText.rectTransform; hr.anchorMin = hr.anchorMax = new Vector2(1, 0); hr.pivot = new Vector2(1, 0);
             hintText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.8f);
 
             // --- Help panel
-            var help = Panel(root, "Help", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720, 440), new Vector2(0.5f, 0.5f));
+            var help = Panel(root, "Help", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(740, 460), new Vector2(0.5f, 0.5f));
             helpGroup = help.gameObject.AddComponent<CanvasGroup>();
             helpGroup.alpha = 0;
-            Label(help, "T", "HELP", 30, Gold, TextAnchor.UpperLeft, new Vector2(34, -24), new Vector2(660, 40), FontStyle.Bold);
+            Label(help, "T", "HELP", 30, Gold, TextAnchor.UpperLeft, new Vector2(34, -24), new Vector2(680, 40), FontStyle.Bold);
             Label(help, "B",
                 "<b>Move</b>           W A S D  /  Z Q S D  /  arrow keys\n" +
                 "<b>Look</b>            mouse\n" +
                 "<b>Walk faster</b>   hold Shift\n" +
                 "<b>Activate</b>       E  or  left click  (aim the reticle at a valve)\n" +
-                "<b>Mouse speed</b>  +  /  -\n" +
+                "<b>Post-FX</b>        P  (toggle ACES / bloom)      <b>Mouse speed</b>  + / -\n" +
                 "<b>Pause</b>           Esc            <b>Close help</b>   H\n\n" +
-                "<color=#dcb554>Where am I?</color>  Area name top-left, minimap top-right (the map is oriented\n" +
-                "towards the west: the palace is at the bottom, the Grand Canal at the top).\n" +
-                "<color=#dcb554>What can I do?</color>  When the reticle becomes a gold ring, the object can be\n" +
-                "activated. The list bottom-left shows which fountains are still dry.",
-                19, Paper, TextAnchor.UpperLeft, new Vector2(34, -78), new Vector2(660, 340));
+                "<color=#dcb554>Explore the estate:</color>  Enter the central palace portal to climb to the\n" +
+                "<b>Galerie des Glaces</b>, stroll north to the <b>Parterre du Nord</b>, descend the\n" +
+                "<b>Cent-Marches</b> to the <b>Orangerie</b>, or walk the <b>Tapis Vert</b> to <b>Apollo</b>.\n" +
+                "<color=#dcb554>Minimap:</color>  Oriented west (palace at bottom, Grand Canal at top).",
+                18, Paper, TextAnchor.UpperLeft, new Vector2(34, -76), new Vector2(680, 360));
 
             // --- Start / pause overlay
             var overlay = new GameObject("Overlay", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
@@ -308,14 +319,14 @@ namespace Versailles
             overlay.anchorMin = Vector2.zero; overlay.anchorMax = Vector2.one; overlay.offsetMin = overlay.offsetMax = Vector2.zero;
             overlay.GetComponent<Image>().color = new Color(0.03f, 0.05f, 0.09f, 0.78f);
             overlayGroup = overlay.gameObject.AddComponent<CanvasGroup>();
-            var t = Label(overlay, "Title", "LES JARDINS DE VERSAILLES", 64, Gold, TextAnchor.MiddleCenter, new Vector2(0, 230), new Vector2(1600, 90), FontStyle.Bold);
+            var t = Label(overlay, "Title", "CHÂTEAU & JARDINS DE VERSAILLES", 60, Gold, TextAnchor.MiddleCenter, new Vector2(0, 235), new Vector2(1600, 90), FontStyle.Bold);
             Center(t);
-            Center(Label(overlay, "Sub", "Parterre d'Eau  ·  Degrés de Latone  ·  Bassin de Latone  —  a low poly walk", 26, Paper, TextAnchor.MiddleCenter, new Vector2(0, 165), new Vector2(1600, 40)));
+            Center(Label(overlay, "Sub", "Galerie des Glaces  ·  Parterres d'Eau, Nord & Midi  ·  Orangerie  ·  Latone  ·  Apollon", 24, Paper, TextAnchor.MiddleCenter, new Vector2(0, 168), new Vector2(1600, 40)));
             Center(Label(overlay, "Story",
-                "Under Louis XIV there was never enough water to run every fountain at once.\n" +
-                "Fountaineers hid by the paths and opened the valves only as the King approached.\n" +
-                "<color=#dcb554>Your mission: find the five valves and bring the Grandes Eaux to life.</color>",
-                24, new Color(0.9f, 0.9f, 0.88f), TextAnchor.MiddleCenter, new Vector2(0, 50), new Vector2(1400, 130)));
+                "Step inside the Château to discover the Hall of Mirrors overlooking the gardens,\n" +
+                "then walk Le Nôtre's parterres from the Orangerie to the Chariot of Apollo.\n" +
+                "<color=#dcb554>Your mission: find all twelve valves and bring the Grandes Eaux to life.</color>",
+                24, new Color(0.9f, 0.9f, 0.88f), TextAnchor.MiddleCenter, new Vector2(0, 52), new Vector2(1400, 130)));
             Center(Label(overlay, "Controls",
                 "<b>WASD / ZQSD</b> move     <b>Mouse</b> look     <b>Shift</b> walk faster     <b>E / Click</b> activate     <b>H</b> help     <b>Esc</b> pause",
                 22, Paper, TextAnchor.MiddleCenter, new Vector2(0, -60), new Vector2(1600, 40)));

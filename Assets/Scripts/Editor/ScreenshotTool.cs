@@ -6,8 +6,8 @@ using UnityEngine;
 namespace Versailles.EditorTools
 {
     /// <summary>
-    /// Renders documentation images: a few eye-level views and an orthographic top view of the
-    /// visitable area (10 px = 1 m) used as the background of the floor plan in the PDF.
+    /// Renders documentation images: eye-level views across the expanded gardens and palace interior
+    /// plus an orthographic top view of the full visitable estate used by Docs/make_schema_pdf.py.
     /// </summary>
     public static class ScreenshotTool
     {
@@ -21,20 +21,32 @@ namespace Versailles.EditorTools
             EditorSceneManager.OpenScene(SceneBuilder.ScenePath);
             Directory.CreateDirectory(Dir);
 
+            // Trigger realtime ReflectionProbes so mirrors and water reflections are crisp in offline screenshots
+            foreach (var rp in Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
+                rp.RenderProbe();
+
             var go = new GameObject("ScreenshotCam");
             var cam = go.AddComponent<Camera>();
+            cam.allowHDR = true;
             cam.cullingMask = ~(1 << KitBuilder.MinimapLayer);
             cam.fieldOfView = 62; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1800;
+            var postFx = go.AddComponent<LowPolyPostFX>();
+            postFx.shader = Shader.Find("Hidden/Versailles/PostFX");
 
             var views = new[]
             {
                 new View("view_terrace", new Vector3(0, 1.7f, 6), new Vector3(4, 0, 0)),
                 new View("view_parterre_deau", new Vector3(-8, 1.7f, 20), new Vector3(4, 35, 0)),
-                new View("view_palace", new Vector3(18, 1.7f, 80), new Vector3(-8, 200, 0)),
+                new View("view_palace", new Vector3(18, 1.7f, 80), new Vector3(-6, 198, 0)),
                 new View("view_latona_stairs", new Vector3(0, 1.7f, 86), new Vector3(10, 0, 0)),
                 new View("view_latona", new Vector3(14, -4.3f, 118), new Vector3(2, -20, 0)),
                 new View("view_lizard", new Vector3(18, -4.3f, 192), new Vector3(6, 40, 0)),
-                new View("view_aerial", new Vector3(0, 60, -10), new Vector3(28, 0, 0)),
+                new View("view_parterre_nord", new Vector3(72, 2.2f, 45), new Vector3(5, 90, 0)),
+                new View("view_orangerie", new Vector3(-135, 2.2f, 45), new Vector3(14, -90, 0)),
+                new View("view_apollo", new Vector3(0, -7.8f, 388), new Vector3(4, 0, 0)),
+                new View("view_galerie_basse", new Vector3(0, 1.8f, -1.5f), new Vector3(-4, 180, 0)),
+                new View("view_galerie_des_glaces", new Vector3(-30, 8.2f, -5.5f), new Vector3(2, 86, 0)),
+                new View("view_aerial", new Vector3(-35, 95, -45), new Vector3(32, 10, 0)),
             };
             foreach (var v in views)
             {
@@ -42,12 +54,14 @@ namespace Versailles.EditorTools
                 Render(cam, $"{Dir}/{v.name}.png", 1600, 900, true);
             }
 
-            // Orthographic plan: x [-70, 70], z [-25, 240]  ->  1400 x 2650 px
+            // Orthographic plan covering the full expanded estate: x [-245, 165], z [-35, 525] -> width 410 m, height 560 m
+            postFx.effectEnabled = false;
             cam.orthographic = true;
-            cam.orthographicSize = 265f / 2f;
-            go.transform.SetPositionAndRotation(new Vector3(0, 200, (-25 + 240) / 2f), Quaternion.Euler(90, 0, 0));
-            cam.farClipPlane = 400;
-            Render(cam, $"{Dir}/plan_topview.png", 1400, 2650, false);
+            cam.cullingMask = ~((1 << KitBuilder.MinimapLayer) | (1 << KitBuilder.PalaceRoofLayer));
+            cam.orthographicSize = 560f / 2f;
+            go.transform.SetPositionAndRotation(new Vector3((-245f + 165f) * 0.5f, 240, (-35f + 525f) * 0.5f), Quaternion.Euler(90, 0, 0));
+            cam.farClipPlane = 450;
+            Render(cam, $"{Dir}/plan_topview.png", 1640, 2240, false);
 
             Object.DestroyImmediate(go);
             Debug.Log("[Versailles] Documentation images written to " + Dir);
@@ -57,7 +71,7 @@ namespace Versailles.EditorTools
         {
             bool oldFog = RenderSettings.fog;
             RenderSettings.fog = fog;
-            var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.DefaultHDR) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.aspect = w / (float)h;
             cam.Render();

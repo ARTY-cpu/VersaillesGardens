@@ -47,6 +47,13 @@ namespace Versailles.EditorTools
             SceneBuilder.BuildScene();
         }
 
+        public static void BuildAndCapture()
+        {
+            BuildEverything();
+            AssetDatabase.SaveAssets();
+            ScreenshotTool.Capture();
+        }
+
         /// <summary>Command line: -executeMethod Versailles.EditorTools.BuildScript.CI</summary>
         public static void CI()
         {

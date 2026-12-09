@@ -5,20 +5,36 @@ using UnityEngine.Rendering;
 namespace Versailles.EditorTools
 {
     /// <summary>
-    /// Small procedural modelling helper used to author every mesh of the project.
-    /// Every triangle gets its own vertices (flat shading = the low poly look) and a vertex colour
-    /// with a little random brightness jitter per face. Colour alpha = smoothness (see LowPoly/Flat).
+    /// Procedural low poly modelling helper used to author every mesh of the project.
+    /// Every triangle gets its own vertices (flat shading = the low poly look) with:
+    ///   - Vertex colour RGB = jittered albedo
+    ///   - Vertex colour A   = per-face smoothness (see LowPoly/Flat)
+    ///   - UV0.x             = per-face metallic (inferred automatically from palette or overridden via `metallic`)
+    ///   - UV0.y             = baked vertex AO (ground contact / underside shading, controlled via `aoBias` and `groundAO`)
     /// </summary>
     public class LowPolyMeshBuilder
     {
         readonly List<Vector3> verts = new List<Vector3>();
         readonly List<Vector3> normals = new List<Vector3>();
         readonly List<Color> colors = new List<Color>();
+        readonly List<Vector2> uvs = new List<Vector2>();
         readonly List<int> tris = new List<int>();
         readonly System.Random rng;
 
         public float jitter = 0.035f;
         public Matrix4x4 M = Matrix4x4.identity;
+
+        /// <summary>Optional metallic override (-1 = infer automatically from colour alpha & hue).</summary>
+        public float metallicOverride = -1f;
+
+        /// <summary>Multiplier for ambient occlusion on subsequently emitted faces (e.g. 0.72 inside recessed alcoves).</summary>
+        public float aoBias = 1.0f;
+
+        /// <summary>Apply gentle vertical ground-contact AO near y = 0 in mesh local space.</summary>
+        public bool groundAO = true;
+
+        /// <summary>Height in metres over which ground-contact AO fades back to 1.0.</summary>
+        public float groundAOHeight = 0.85f;
 
         readonly float seedPhase;
 
@@ -29,7 +45,37 @@ namespace Versailles.EditorTools
         public Color Jit(Color c)
         {
             float j = 1f + Rand(-jitter, jitter);
-            return new Color(c.r * j, c.g * j, c.b * j, c.a);
+            return new Color(Mathf.Clamp01(c.r * j), Mathf.Clamp01(c.g * j), Mathf.Clamp01(c.b * j), c.a);
+        }
+
+        // Infer metallic reflectance cleanly from the existing Versailles palette when not explicitly set:
+        // Tuned so gilded gold gleams warmly both outdoors and inside the Galerie des Glaces.
+        float InferMetallic(Color c)
+        {
+            if (metallicOverride >= 0f) return Mathf.Clamp01(metallicOverride);
+            // Gold / gilded bronze
+            if (c.a >= 0.70f && c.a <= 0.82f && c.r > 0.7f && c.g > 0.5f && c.b < 0.45f) return 0.58f;
+            // Patinated bronze
+            if (c.a >= 0.50f && c.a <= 0.62f && c.r < 0.5f && c.g < 0.45f) return 0.52f;
+            // Wrought iron
+            if (c.a >= 0.40f && c.a <= 0.50f && c.r < 0.25f && c.g < 0.25f && c.b < 0.28f) return 0.68f;
+            // Lead / dark slate metal
+            if (c.a >= 0.28f && c.a <= 0.34f && c.b > c.r && c.r < 0.48f) return 0.24f;
+            return 0f;
+        }
+
+        float ComputeVertexAO(Vector3 p, Vector3 n)
+        {
+            float ao = aoBias;
+            // Subtle underside darkening gives eaves, cornices, arches and foliage instant sculptural volume
+            if (n.y < -0.15f) ao *= Mathf.Lerp(1f, 0.78f, Mathf.Clamp01(-n.y));
+            // Subtle ground contact darkening near y = 0 for vertical/standing structures (skip flat floor tiles at y=0 facing up)
+            if (groundAO && n.y < 0.85f && p.y >= -0.05f && p.y < groundAOHeight)
+            {
+                float t = Mathf.Clamp01(p.y / Mathf.Max(groundAOHeight, 0.05f));
+                ao *= Mathf.Lerp(0.76f, 1.0f, t * t);
+            }
+            return Mathf.Clamp(ao, 0.38f, 1.0f);
         }
 
         // ---------------------------------------------------------------- transform helpers
@@ -45,10 +91,14 @@ namespace Versailles.EditorTools
             Vector3 n = Vector3.Cross(b - a, c - a);
             if (n.sqrMagnitude < 1e-14f) return;
             n.Normalize();
+            float met = InferMetallic(col);
             int i = verts.Count;
             verts.Add(a); verts.Add(b); verts.Add(c);
             normals.Add(n); normals.Add(n); normals.Add(n);
             colors.Add(col); colors.Add(col); colors.Add(col);
+            uvs.Add(new Vector2(met, ComputeVertexAO(a, n)));
+            uvs.Add(new Vector2(met, ComputeVertexAO(b, n)));
+            uvs.Add(new Vector2(met, ComputeVertexAO(c, n)));
             tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
         }
 
@@ -84,9 +134,7 @@ namespace Versailles.EditorTools
         /// <summary>Box given by min/max corners.</summary>
         public void BoxMinMax(Vector3 min, Vector3 max, Color col, bool bottom = false) => Box((min + max) * 0.5f, max - min, col, bottom);
 
-        /// <summary>
-        /// Elliptic prism / frustum / cone standing on `baseCenter`. rTop = 0 gives a cone.
-        /// </summary>
+        /// <summary>Elliptic prism / frustum / cone standing on `baseCenter`. rTop = 0 gives a cone.</summary>
         public void Prism(Vector3 baseCenter, float rxBottom, float rzBottom, float rxTop, float rzTop, float height, int sides, Color col,
                           float angleOffsetDeg = 0f, bool capTop = true, bool capBottom = false, Color? topColor = null)
         {
@@ -177,6 +225,23 @@ namespace Versailles.EditorTools
                 }
         }
 
+        /// <summary>Interior barrel vault along X (centerX, springY, centerZ, lengthX, halfSpanZ, riseY).</summary>
+        public void BarrelVaultX(float x0, float x1, float springY, float centerZ, float halfSpanZ, float riseY, int segs, System.Func<int, Color> colorAt)
+        {
+            for (int i = 0; i < segs; i++)
+            {
+                float a0 = Mathf.PI * i / segs;
+                float a1 = Mathf.PI * (i + 1) / segs;
+                float z0 = centerZ - Mathf.Cos(a0) * halfSpanZ;
+                float y0 = springY + Mathf.Sin(a0) * riseY;
+                float z1 = centerZ - Mathf.Cos(a1) * halfSpanZ;
+                float y1 = springY + Mathf.Sin(a1) * riseY;
+                float midA = (a0 + a1) * 0.5f;
+                Vector3 inward = new Vector3(0, -Mathf.Sin(midA), Mathf.Cos(midA));
+                Quad(new Vector3(x0, y0, z0), new Vector3(x1, y0, z0), new Vector3(x1, y1, z1), new Vector3(x0, y1, z1), inward, colorAt(i));
+            }
+        }
+
         static readonly Vector3[] IcoV;
         static readonly int[] IcoF =
         {
@@ -211,7 +276,6 @@ namespace Versailles.EditorTools
                 }
                 faces = next;
             }
-            // deterministic per-direction noise so shared corners stay welded
             Vector3 Displace(Vector3 d)
             {
                 float n = noise > 0 ? 1f + noise * Mathf.Sin(d.x * 12.9898f + d.y * 78.233f + d.z * 37.719f + seedPhase) : 1f;
@@ -247,6 +311,7 @@ namespace Versailles.EditorTools
             m.SetVertices(verts);
             m.SetNormals(normals);
             m.SetColors(colors);
+            m.SetUVs(0, uvs);
             m.SetTriangles(tris, 0);
             m.RecalculateBounds();
             return m;

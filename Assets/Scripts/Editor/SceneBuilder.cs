@@ -6,13 +6,15 @@ using UnityEngine.Rendering;
 namespace Versailles.EditorTools
 {
     /// <summary>
-    /// Assembles the scene from the prefab kit, following the floor plan in Docs/ (1 unit = 1 m).
+    /// Assembles the expanded Versailles scene from the procedural prefab kit (1 unit = 1 m):
     ///
-    ///   Axis: +Z points west, from the palace (z = 0) towards the Grand Canal. +X points north.
-    ///   Terrace level   y =  0 : palace terrace (z -20..10) and Parterre d'Eau (z 10..90)
-    ///   Latona stairs          : z 90..108, 20 risers of 0.30 m
-    ///   Lower level     y = -6 : Latona parterre (z 90..230)
-    ///   Vista           y = -10: Royal Walk, Apollo basin, Grand Canal (visual only)
+    ///   Axis: +Z points west (Palace -> Parterre d'Eau -> Latona -> Tapis Vert -> Apollo -> Grand Canal).
+    ///         +X points north (Parterre du Nord), -X points south (Parterre du Midi & Orangerie).
+    ///   Levels:
+    ///     y = +6.35 m : Palace 1st floor (Galerie des Glaces, Salon de la Guerre, Salon de la Paix)
+    ///     y =  0.00 m : Palace ground floor (Galerie Basse), Terrace, Parterre d'Eau, Parterre du Nord, Parterre du Midi
+    ///     y = -6.00 m : Parterre & Bassin de Latone, Bassins des Lézards
+    ///     y = -10.0 m : Parterre de l'Orangerie (via Cent-Marches), Allée Royale (Tapis Vert), Bassin d'Apollon
     ///
     /// Menu: Versailles > 2. Build scene
     /// </summary>
@@ -44,6 +46,7 @@ namespace Versailles.EditorTools
         public static void BuildScene()
         {
             EnsureLayer(KitBuilder.MinimapLayer, "MinimapIcon");
+            EnsureLayer(KitBuilder.PalaceRoofLayer, "PalaceRoof");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var env = Group("Environment");
@@ -51,9 +54,14 @@ namespace Versailles.EditorTools
             BuildTerraceEdge(Group("Terrace edge & stairs", env));
             BuildHedges(Group("Hedges & gates", env));
             BuildPalace(Group("Palace", env));
+
             var fountains = Group("Fountains");
             BuildParterreDEau(Group("Parterre d'Eau", env), fountains);
             BuildLatona(Group("Latona parterre", env), fountains);
+            GardenExpansionScene.BuildParterreDuNord(env, fountains);
+            GardenExpansionScene.BuildParterreDuMidiAndOrangerie(env, fountains);
+            GardenExpansionScene.BuildAlleeRoyaleAndApollo(env, fountains);
+
             BuildPlanting(Group("Planting", env));
             BuildVista(Group("Vista (not walkable)", env));
             BuildZones(Group("Area zones"));
@@ -61,7 +69,7 @@ namespace Versailles.EditorTools
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            Debug.Log("[Versailles] Scene built: " + ScenePath);
+            Debug.Log("[Versailles] Expanded scene built (12 fountains + Palace Interior): " + ScenePath);
         }
 
         // ------------------------------------------------------------------ floors
@@ -87,12 +95,11 @@ namespace Versailles.EditorTools
                 foreach (float cz in new[] { -15f, -5f })
                     Place(paving, new Vector3(cx, Upper, cz), 0, parent);
 
-            // woodland floor behind the hedges (both sides, both levels)
+            // woodland floors strictly outside all visitable garden zones
+            Place(forest, new Vector3(205, Upper - 0.05f, 35), 0, parent, new Vector3(11, 1, 12));
+            Place(forest, new Vector3(-310, Vista - 1.2f, 45), 0, parent, new Vector3(18, 1, 28));
             foreach (float s in new[] { -1f, 1f })
-            {
-                Place(forest, new Vector3(s * 101, Upper - 0.02f, 35), 0, parent, new Vector3(8, 1, 11));
-                Place(forest, new Vector3(s * 101, Lower - 0.02f, 160.5f), 0, parent, new Vector3(8, 1, 14.1f));
-            }
+                Place(forest, new Vector3(s * 105, Lower - 0.04f, 160.5f), 0, parent, new Vector3(9, 1, 14.1f));
         }
 
         // ------------------------------------------------------------------ retaining wall, balustrade, stairs
@@ -104,28 +111,35 @@ namespace Versailles.EditorTools
 
             bool IsStair(float x) => Mathf.Abs(x) < 10 || (Mathf.Abs(x) > 50 && Mathf.Abs(x) < 56);
 
-            for (float x = -139; x <= 139; x += 2)
+            // Core Parterre d'Eau terrace edge (z = 90, x in [-59, 59]); North & South edges built by GardenExpansionScene
+            for (float x = -59; x <= 59; x += 2)
             {
                 if (IsStair(x)) Place(flight, new Vector3(x, Upper, 90), 0, parent);
-                else Place(wall, new Vector3(x, Lower, 90), 0, parent);
-                if (Mathf.Abs(x) < 60 && !IsStair(x)) Place(bal, new Vector3(x, Upper, 89.6f), 0, parent);
-                // end of the lower level: wall down to the Royal Walk + balustrade with a central gate
-                Place(wall, new Vector3(x, Vista - 2, 231), 0, parent);
-                if (Mathf.Abs(x) < 60 && Mathf.Abs(x) > 2) Place(bal, new Vector3(x, Lower, 230.6f), 0, parent);
+                else
+                {
+                    Place(wall, new Vector3(x, Lower, 90), 0, parent);
+                    Place(bal, new Vector3(x, Upper, 89.6f), 0, parent);
+                }
             }
+
+            // End of Latona lower level (z = 231): open central 12 m staircase (x in [-6, 6]) down to Allée Royale!
+            for (float x = -139; x <= 139; x += 2)
+            {
+                if (Mathf.Abs(x) >= 6) Place(wall, new Vector3(x, Vista - 2, 231), 0, parent);
+                if (Mathf.Abs(x) < 60 && Mathf.Abs(x) >= 6) Place(bal, new Vector3(x, Lower, 230.6f), 0, parent);
+            }
+
             foreach (float x in new[] { -60f, -56f, -50f, -10f, 10f, 50f, 56f, 60f })
                 Place(post, new Vector3(x, Upper, 89.6f), 0, parent);
-            foreach (float x in new[] { -60f, -2.3f, 2.3f, 60f })
+            foreach (float x in new[] { -60f, -6.3f, 6.3f, 60f })
                 Place(post, new Vector3(x, Lower, 230.6f), 0, parent);
-            // the closed gate towards the Royal Walk (door module)
-            var gate = P("Gate_Iron_2m");
-            Place(gate, new Vector3(-1, Lower, 230.6f), 0, parent);
-            Place(gate, new Vector3(1, Lower, 230.6f), 0, parent);
 
             // stair-head vases
             var vase = P("Vase_Urn", KitBuilder.PropDir);
             foreach (float x in new[] { -12f, 12f, -48f, 48f, -58f, 58f })
                 Place(vase, new Vector3(x, Upper, 87.6f), 0, parent);
+            foreach (float x in new[] { -8f, 8f })
+                Place(vase, new Vector3(x, Lower, 228.5f), 0, parent);
         }
 
         // ------------------------------------------------------------------ hedges
@@ -136,44 +150,66 @@ namespace Versailles.EditorTools
             foreach (float s in new[] { -1f, 1f })
             {
                 float x = s * 60.7f;
+                // Upper terrace hedges: leave wide open passages at z in [-14, 8] and z in [39, 51]
+                // connecting seamlessly into Parterre du Nord (+X) and Parterre du Midi (-X)
                 for (float z = -19; z <= 89; z += 2)
                 {
-                    if (z > 47 && z < 53) continue;
+                    if ((z >= -15 && z <= 9) || (z >= 39 && z <= 51)) continue;
                     Place(hedge, new Vector3(x, Upper, z), 90, parent);
                 }
+                // Lower Latona level hedges
                 for (float z = 91; z <= 229; z += 2)
                 {
                     if (z > 167 && z < 173) continue;
                     Place(hedge, new Vector3(x, Lower, z), 90, parent);
                 }
-                // openings towards the bosquets, closed by iron gates
-                Place(arch, new Vector3(x, Upper, 50), 90, parent);
-                Place(gate, new Vector3(x, Upper, 50), 90, parent);
                 Place(arch, new Vector3(x, Lower, 170), 90, parent);
                 Place(gate, new Vector3(x, Lower, 170), 90, parent);
             }
         }
 
-        // ------------------------------------------------------------------ palace garden front
+        // ------------------------------------------------------------------ palace garden front + interior
 
         static void BuildPalace(Transform parent)
         {
-            var win = P("Facade_Bay_Window_4m"); var door = P("Facade_Bay_Door_4m"); var body = P("Palace_Body");
+            var win = P("Facade_Bay_Window_4m");
+            var galleryBay = P("Facade_Bay_Gallery_4m");
+            var entranceBay = P("Facade_Bay_Entrance_4m");
+            var body = P("Palace_Body");
+
+            // Central corps de logis garden front (z = 0, x = -38 .. +38):
+            // Open entrance arches at x = ±2 + transparent glazed Galerie des Glaces windows across x = -34..+34!
             for (float x = -38; x <= 38; x += 4)
-                Place(Mathf.Abs(x) < 8 ? door : win, new Vector3(x, Upper, 0), 0, parent);
+            {
+                GameObject bayPrefab = Mathf.Abs(x) < 4f ? entranceBay
+                    : Mathf.Abs(x) <= 34.5f ? galleryBay
+                    : win;
+                Place(bayPrefab, new Vector3(x, Upper, 0), 0, parent);
+            }
+
+            // Side return walls of the central projection (x = ±40, z = -2 .. -18)
             for (float z = -2; z >= -18; z -= 4)
             {
                 Place(win, new Vector3(40, Upper, z), 90, parent);
                 Place(win, new Vector3(-40, Upper, z), -90, parent);
             }
+            // Recessed North & South wings facing Parterre du Nord and Parterre du Midi (z = -20)
             for (float x = 42; x <= 118; x += 4)
             {
                 Place(win, new Vector3(x, Upper, -20), 0, parent);
                 Place(win, new Vector3(-x, Upper, -20), 0, parent);
             }
-            Place(body, new Vector3(0, Upper, -30.5f), 0, parent, new Vector3(79.2f, 17.42f, 59f));
-            Place(body, new Vector3(80, Upper, -50.5f), 0, parent, new Vector3(80f, 17.42f, 59f));
-            Place(body, new Vector3(-80, Upper, -50.5f), 0, parent, new Vector3(80f, 17.42f, 59f));
+
+            // Rear palace body sits cleanly behind z = -20.6 so it never intersects Galerie Basse or Galerie des Glaces!
+            var rearBody = Place(body, new Vector3(0, Upper, -41.1f), 0, parent, new Vector3(79.2f, 17.42f, 41f));
+            var northWing = Place(body, new Vector3(80, Upper, -50.5f), 0, parent, new Vector3(80f, 17.42f, 59f));
+            var southWing = Place(body, new Vector3(-80, Upper, -50.5f), 0, parent, new Vector3(80f, 17.42f, 59f));
+            rearBody.layer = KitBuilder.PalaceRoofLayer;
+            northWing.layer = KitBuilder.PalaceRoofLayer;
+            southWing.layer = KitBuilder.PalaceRoofLayer;
+
+            // Build the full walkable Palace Interior (Galerie Basse, Imperial Staircase, Galerie des Glaces, Salons Guerre & Paix)
+            PalaceInteriorBuilder.BuildPalaceInterior(parent);
         }
 
         // ------------------------------------------------------------------ Parterre d'Eau
@@ -279,11 +315,10 @@ namespace Versailles.EditorTools
                 {
                     float a = (i + 0.5f) * Mathf.PI * 2 / 8;
                     Vector3 p = new Vector3(30 * s + Mathf.Sin(a) * 11.5f, Lower, 210 + Mathf.Cos(a) * 11.5f);
-                    if (Mathf.Cos(a) < -0.85f) continue; // keep the approach from the valve clear
+                    if (Mathf.Cos(a) < -0.85f) continue;
                     Place(i % 2 == 0 ? yewA : yewB, p, 0, parent);
                 }
 
-                // four lawns bordered with low box hedges, yews at the corners and mid-sides
                 foreach (float z0 in new[] { 110f, 160f })
                 {
                     float x0 = 20 * s, x1 = 50 * s;
@@ -316,56 +351,70 @@ namespace Versailles.EditorTools
 
             foreach (float s in new[] { 1f, -1f })
             {
-                // yews lining the side hedges
-                for (float z = 14; z <= 84; z += 10) Place((int)z % 20 == 4 ? yewA : yewB, new Vector3(57.5f * s, Upper, z), 0, parent);
+                for (float z = 14; z <= 84; z += 10)
+                {
+                    if (z > 36 && z < 54) continue; // keep side parterre passages open
+                    Place((int)z % 20 == 4 ? yewA : yewB, new Vector3(57.5f * s, Upper, z), 0, parent);
+                }
                 for (float z = 114; z <= 226; z += 10) Place((int)z % 20 == 4 ? yewA : yewB, new Vector3(57.5f * s, Lower, z), 0, parent);
-                // orange trees along the terrace balustrade and in front of the palace
                 foreach (float x in new[] { 16f, 22f, 28f, 34f, 40f, 46f }) Place(orange, new Vector3(x * s, Upper, 86.5f), 0, parent);
                 foreach (float x in new[] { 14f, 22f, 30f, 46f, 54f }) Place(orange, new Vector3(x * s, Upper, 12f), 0, parent);
             }
 
-            // bosquets: woods behind the hedges
+            // Bosquet woods flanking Latona parterre (z = 95..235) and outside the new North/Orangerie wings
             var rng = new System.Random(2024);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             foreach (float s in new[] { 1f, -1f })
-                for (float x = 65; x <= 138; x += 8)
-                    for (float z = -14; z <= 236; z += 8)
+            {
+                for (float x = 66; x <= 140; x += 9)
+                    for (float z = 96; z <= 232; z += 9)
                     {
-                        Vector3 p = new Vector3((x + R(-2.5f, 2.5f)) * s, 0, z + R(-2.5f, 2.5f));
-                        p.y = p.z < 90.5f ? Upper : Lower;
-                        if (Mathf.Abs(p.z - 90) < 2.5f) continue;
+                        Vector3 p = new Vector3((x + R(-2.5f, 2.5f)) * s, Lower, z + R(-2.5f, 2.5f));
                         float k = R(0.85f, 1.35f);
                         Place(trees[rng.Next(3)], p, R(0, 360), parent, new Vector3(k, k * R(0.9f, 1.15f), k));
                     }
+            }
+            // Northern woods behind Parterre du Nord (x > 158)
+            for (float x = 158; x <= 215; x += 10)
+                for (float z = -15; z <= 95; z += 10)
+                {
+                    float k = R(0.95f, 1.45f);
+                    Place(trees[rng.Next(3)], new Vector3(x + R(-2, 2), Upper, z + R(-2, 2)), R(0, 360), parent, new Vector3(k, k, k));
+                }
         }
 
-        // ------------------------------------------------------------------ vista (visual only)
+        // ------------------------------------------------------------------ vista (beyond walkable Apollo & Grand Canal)
 
         static void BuildVista(Transform parent)
         {
-            Place(P("Floor_Forest_10x10"), new Vector3(0, Vista - 0.02f, 1006), 0, parent, new Vector3(160, 1, 155));
-            Place(P("Floor_Lawn_10x10"), new Vector3(0, Vista, 400), 0, parent, new Vector3(4, 1, 33));
-            Place(P("Floor_Gravel_10x10"), new Vector3(30, Vista, 400), 0, parent, new Vector3(2, 1, 33));
-            Place(P("Floor_Gravel_10x10"), new Vector3(-30, Vista, 400), 0, parent, new Vector3(2, 1, 33));
-            Place(P("Vista_ApolloBasin", KitBuilder.PropDir), new Vector3(0, Vista, 600), 0, parent);
-            Place(P("Water_10x10"), new Vector3(0, Vista, 1160), 0, parent, new Vector3(6, 1, 100));
-            Place(P("Water_10x10"), new Vector3(0, Vista - 0.01f, 1100), 0, parent, new Vector3(100, 1, 8));
-            Place(P("PoolRim_2m"), new Vector3(30, Vista, 1160), -90, parent, new Vector3(500, 1, 1));
-            Place(P("PoolRim_2m"), new Vector3(-30, Vista, 1160), 90, parent, new Vector3(500, 1, 1));
+            Place(P("Floor_Forest_10x10"), new Vector3(0, Vista - 0.06f, 1020), 0, parent, new Vector3(170, 1, 160));
+            // Grand Canal (starts cleanly west of the walkable Apollo esplanade at z = 530)
+            Place(P("Water_10x10"), new Vector3(0, Vista - 0.25f, 1030), 0, parent, new Vector3(6, 1, 100));
+            Place(P("Water_10x10"), new Vector3(0, Vista - 0.26f, 1020), 0, parent, new Vector3(100, 1, 8));
+            Place(P("PoolRim_2m"), new Vector3(30, Vista - 0.25f, 1030), -90, parent, new Vector3(500, 1, 1));
+            Place(P("PoolRim_2m"), new Vector3(-30, Vista - 0.25f, 1030), 90, parent, new Vector3(500, 1, 1));
 
             var trees = new[] { P("Tree_Round_A", KitBuilder.PropDir), P("Tree_Round_B", KitBuilder.PropDir), P("Tree_Round_C", KitBuilder.PropDir) };
             var rng = new System.Random(7);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             foreach (float s in new[] { 1f, -1f })
             {
-                for (float x = 46; x <= 100; x += 12)
-                    for (float z = 240; z <= 570; z += 12)
+                // Bosquets framing the walkable Tapis Vert (outside x = ±44)
+                for (float x = 47; x <= 105; x += 12)
+                    for (float z = 240; z <= 385; z += 12)
                     {
-                        float k = R(1.2f, 1.6f);
+                        float k = R(1.15f, 1.55f);
                         Place(trees[rng.Next(3)], new Vector3(x * s + R(-2, 2), Vista, z + R(-2, 2)), R(0, 360), parent, new Vector3(k, k, k));
                     }
-                for (float x = 50; x <= 120; x += 22)
-                    for (float z = 650; z <= 1500; z += 26)
+                // Woods outside Apollo esplanade & along the Grand Canal
+                for (float x = 68; x <= 125; x += 16)
+                    for (float z = 395; z <= 515; z += 16)
+                    {
+                        float k = R(1.3f, 1.8f);
+                        Place(trees[rng.Next(3)], new Vector3(x * s + R(-2, 2), Vista, z + R(-2, 2)), R(0, 360), parent, new Vector3(k, k, k));
+                    }
+                for (float x = 52; x <= 130; x += 22)
+                    for (float z = 540; z <= 1450; z += 26)
                     {
                         float k = R(2f, 2.6f);
                         Place(trees[rng.Next(3)], new Vector3(x * s, Vista, z + R(-4, 4)), R(0, 360), parent, new Vector3(k, k, k));
@@ -375,7 +424,7 @@ namespace Versailles.EditorTools
 
         // ------------------------------------------------------------------ zones (where am I?)
 
-        static void Zone(Transform parent, string name, string desc, Vector3 center, Vector3 size)
+        static void Zone(Transform parent, string name, string desc, Vector3 center, Vector3 size, int priority = 0)
         {
             var go = new GameObject("Zone - " + name);
             go.transform.SetParent(parent, false);
@@ -383,54 +432,91 @@ namespace Versailles.EditorTools
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true; box.size = size;
             var z = go.AddComponent<AreaZone>();
-            z.areaName = name; z.description = desc;
+            z.areaName = name; z.description = desc; z.priority = priority;
         }
 
         static void BuildZones(Transform parent)
         {
+            // Palace interior zones (higher priority so they always override terrace/garden zones cleanly)
+            Zone(parent, "Galerie Basse & Escalier",
+                "The vaulted marble vestibule of the Château. Climb the Imperial Staircase to reach the Hall of Mirrors.",
+                new Vector3(0, 3.0f, -10.3f), new Vector3(48, 6.2f, 19.6f), 10);
+            Zone(parent, "Galerie des Glaces",
+                "Jules Hardouin-Mansart's 73 m Hall of Mirrors: 17 arched windows facing 17 mirrored arcades overlooking the Parterre d'Eau.",
+                new Vector3(0, 11.0f, -6.2f), new Vector3(72, 10.5f, 11.4f), 20);
+            Zone(parent, "Salon de la Guerre",
+                "North salon framing the Hall of Mirrors, dressed in crimson marble and gilded bronze trophies.",
+                new Vector3(37.8f, 11.0f, -6.2f), new Vector3(4.0f, 10.5f, 11.4f), 25);
+            Zone(parent, "Salon de la Paix",
+                "South salon framing the Hall of Mirrors, celebrating harmony in royal blue marble and gold.",
+                new Vector3(-37.8f, 11.0f, -6.2f), new Vector3(4.0f, 10.5f, 11.4f), 25);
+
+            // Core garden axis zones
             Zone(parent, "Terrasse du Château",
-                "The garden front of the Château. From here André Le Nôtre's great axis runs west, down to the Grand Canal.",
-                new Vector3(0, 2, -5), new Vector3(124, 14, 30));
+                "The garden front of the Château. Step inside the central portal for the Hall of Mirrors, or walk west along Le Nôtre's axis.",
+                new Vector3(0, 2, 5), new Vector3(120, 14, 12), 1);
             Zone(parent, "Parterre d'Eau",
                 "Two mirror pools reflect the façade. Their rims carry bronze statues of the rivers of France, nymphs and children.",
-                new Vector3(0, 2, 48.5f), new Vector3(124, 14, 77));
+                new Vector3(0, 2, 48.5f), new Vector3(120, 14, 77), 1);
             Zone(parent, "Degrés de Latone",
                 "The Latona stairs lead 6 m down from the terrace to the Latona parterre, facing the Royal Walk.",
-                new Vector3(0, -1, 98.5f), new Vector3(124, 16, 23));
+                new Vector3(0, -1, 98.5f), new Vector3(120, 16, 23), 1);
             Zone(parent, "Bassin de Latone",
                 "Latona shields her children Apollo and Diana; the peasants who insulted her are turned into frogs (Ovid).",
-                new Vector3(0, -4, 151), new Vector3(124, 12, 82));
+                new Vector3(0, -4, 151), new Vector3(120, 12, 82), 1);
             Zone(parent, "Parterre de Latone",
-                "The Lizard Basins continue the story. Beyond the closed gate: the Royal Walk and the Grand Canal.",
-                new Vector3(0, -4, 211.5f), new Vector3(124, 12, 39));
+                "The Lizard Basins continue the story. Descend the central stairs to stroll down the Royal Walk.",
+                new Vector3(0, -4, 211.5f), new Vector3(120, 12, 39), 1);
+
+            // New garden expansion zones
+            Zone(parent, "Parterre du Nord",
+                "Formal broderie parterres beneath the North Wing, home to the Crown Basins and Girardon's Pyramid Fountain.",
+                new Vector3(105, 3, 35), new Vector3(92, 16, 112), 2);
+            Zone(parent, "Parterre du Midi",
+                "Boxwood parterres and twin circular basins overlooking the Orangerie; descend the Cent-Marches stairs to the south.",
+                new Vector3(-100, 3, 35), new Vector3(82, 16, 112), 2);
+            Zone(parent, "Parterre de l'Orangerie",
+                "Nestled 10 m below Mansart's vaulted Orangerie arcade: rows of Versailles orange trees around a grand circular basin.",
+                new Vector3(-185, -7, 45), new Vector3(92, 16, 114), 2);
+            Zone(parent, "Allée Royale (Tapis Vert)",
+                "Le Nôtre's grand emerald lawn promenade framed by statues, vases and bosquets, leading to Apollo.",
+                new Vector3(0, -7, 310), new Vector3(84, 14, 160), 2);
+            Zone(parent, "Bassin d'Apollon",
+                "Tuby's gilded Sun Chariot rises from the waves at the threshold of the Grand Canal.",
+                new Vector3(0, -7, 450), new Vector3(124, 16, 122), 2);
         }
 
         // ------------------------------------------------------------------ lighting, player, UI
 
         static void BuildLightingAndPlayer()
         {
-            // Sun from the south-east (morning light), so the view down the axis is not against the light
+            // Warm late-morning Versailles sun angled across the Grand Axis for sculptural shadows
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.95f, 0.86f);
-            sun.intensity = 1.0f;
+            sun.color = new Color(1f, 0.94f, 0.84f);
+            sun.intensity = 1.22f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.7f;
-            sunGo.transform.rotation = Quaternion.Euler(48, 60, 0);
+            sun.shadowStrength = 0.72f;
+            sun.shadowBias = 0.04f;
+            sun.shadowNormalBias = 0.35f;
+            sunGo.transform.rotation = Quaternion.Euler(42, 52, 0);
 
             RenderSettings.skybox = KitBuilder.MatSky ? KitBuilder.MatSky : AssetDatabase.LoadAssetAtPath<Material>($"{KitBuilder.MatDir}/M_Sky.mat");
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.63f, 0.75f);
-            RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.46f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.24f);
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.64f, 0.80f);
+            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.53f, 0.46f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.27f, 0.22f);
             RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogStartDistance = 140;
-            RenderSettings.fogEndDistance = 950;
-            RenderSettings.fogColor = new Color(0.76f, 0.82f, 0.88f);
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.00072f;
+            RenderSettings.fogColor = new Color(0.76f, 0.83f, 0.90f);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+
+            // Outdoor ReflectionProbe over Parterre d'Eau so pools & gilded statues catch sky and palace reflections
+            var probes = Group("Reflection Probes");
+            PalaceInteriorBuilder.CreateProbe(probes, "Probe_Gardens", new Vector3(0, 8f, 55f), new Vector3(520, 60, 620), 256);
 
             var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>("Assets/Scenes/VersaillesGardens_Lighting.lighting");
             if (!ls)
@@ -446,8 +532,8 @@ namespace Versailles.EditorTools
                 QualitySettings.SetQualityLevel(i, false);
                 QualitySettings.shadows = ShadowQuality.All;
                 QualitySettings.shadowResolution = ShadowResolution.High;
-                QualitySettings.shadowDistance = 140;
-                QualitySettings.shadowCascades = 2;
+                QualitySettings.shadowDistance = 280;
+                QualitySettings.shadowCascades = 4;
             }
 
             // ---- Player (saved as a prefab)
@@ -462,8 +548,11 @@ namespace Versailles.EditorTools
             pivot.tag = "MainCamera";
             var cam = pivot.AddComponent<Camera>();
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 1800f; cam.fieldOfView = 70;
+            cam.allowHDR = true;
             cam.cullingMask = ~(1 << KitBuilder.MinimapLayer);
             cam.clearFlags = CameraClearFlags.Skybox;
+            var postFx = pivot.AddComponent<LowPolyPostFX>();
+            postFx.shader = Shader.Find("Hidden/Versailles/PostFX");
             pivot.AddComponent<AudioListener>();
             var inter = pivot.AddComponent<PlayerInteractor>();
             inter.viewCamera = cam;
@@ -474,10 +563,11 @@ namespace Versailles.EditorTools
             player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.transform.SetPositionAndRotation(new Vector3(0, Upper + 0.05f, 4), Quaternion.identity);
 
-            // ---- Minimap camera
+            // ---- Minimap camera (excludes PalaceRoofLayer so interior rooms remain visible on the map!)
             var mm = new GameObject("Minimap Camera");
             var mcam = mm.AddComponent<Camera>();
-            mcam.orthographic = true; mcam.orthographicSize = 60;
+            mcam.orthographic = true; mcam.orthographicSize = 75;
+            mcam.cullingMask = ~(1 << KitBuilder.PalaceRoofLayer);
             mcam.clearFlags = CameraClearFlags.SolidColor;
             mcam.backgroundColor = new Color(0.2f, 0.27f, 0.18f);
             mcam.nearClipPlane = 1; mcam.farClipPlane = 300; mcam.depth = -10;

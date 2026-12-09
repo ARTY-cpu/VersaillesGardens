@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3672575746527890827}
   - component: {fileID: 2686471681126617456}
+  - component: {fileID: 1781814795127234830}
   - component: {fileID: 2497877269158957359}
   - component: {fileID: 4579914156862107769}
   m_Layer: 0
@@ -85,6 +86,27 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1781814795127234830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292525160869926398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1bfaef5020b6436f92812ba0be1dcc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Versailles.Runtime::Versailles.LowPolyPostFX
+  shader: {fileID: 4800000, guid: e8d44d2525e4445b49539fecbeec4c58, type: 3}
+  effectEnabled: 1
+  exposure: 1.06
+  bloomThreshold: 0.88
+  bloomIntensity: 0.24
+  saturation: 1.09
+  contrast: 1.05
+  vignette: 0.16
+  warmth: 0.3
 --- !u!81 &2497877269158957359
 AudioListener:
   m_ObjectHideFlags: 0
